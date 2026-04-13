@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group · SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <button class="btn-icon" onclick="history.back()">←</button>
+        <h1 id="groupName">Loading...</h1>
+    </header>
+    <main class="app-content">
+        <div class="tabs" style="display:flex; gap:8px; margin-bottom:16px;">
+            <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+            <button class="tab-btn" data-tab="notes">📝 Notes</button>
+            <button class="tab-btn" data-tab="meetings">📅 Meetings</button>
+        </div>
+        <div id="chatTab" class="tab-pane">
+            <div id="groupMessages" class="messages" style="height:300px;"></div>
+            <div class="message-input">
+                <input type="text" id="groupMsgInput" placeholder="Message...">
+                <button class="btn-icon" onclick="sendGroupMsg()">📤</button>
+            </div>
+        </div>
+        <div id="notesTab" class="tab-pane" style="display:none;">
+            <button onclick="createNote()">➕ New Note</button>
+            <div id="notesList" class="card-list"></div>
+        </div>
+        <div id="meetingsTab" class="tab-pane" style="display:none;">
+            <button onclick="createMeeting()">➕ Schedule Meeting</button>
+            <div id="meetingsList"></div>
+        </div>
+    </main>
+</div>
+<script>
+    const params = new URLSearchParams(location.search);
+    const groupId = params.get('id');
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+
+    // Load group info
+    fetch(`/nalikule-ssgms/backend/api/groups.php?action=detail&id=${groupId}`)
+        .then(r => r.json())
+        .then(g => document.getElementById('groupName').textContent = g.name);
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.getElementById(btn.dataset.tab + 'Tab').style.display = 'block';
+            if (btn.dataset.tab === 'chat') loadMessages();
+            if (btn.dataset.tab === 'notes') loadNotes();
+            if (btn.dataset.tab === 'meetings') loadMeetings();
+        });
+    });
+
+    // Chat
+    function loadMessages() {
+        fetch(`/nalikule-ssgms/backend/api/messages.php?group_id=${groupId}`)
+            .then(r => r.json())
+            .then(msgs => {
+                document.getElementById('groupMessages').innerHTML = msgs.map(m => 
+                    `<div><strong>${m.sender_name}</strong> ${m.message}</div>`
+                ).join('');
+            });
+    }
+    window.sendGroupMsg = async () => {
+        const input = document.getElementById('groupMsgInput');
+        await fetch('/nalikule-ssgms/backend/api/messages.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ group_id: groupId, user_id: user.id, message: input.value })
+        });
+        input.value = '';
+        loadMessages();
+    };
+
+    // Notes
+    function loadNotes() {
+        fetch(`/nalikule-ssgms/backend/api/notes.php?group_id=${groupId}`)
+            .then(r => r.json())
+            .then(notes => {
+                document.getElementById('notesList').innerHTML = notes.map(n => `
+                    <div class="group-card">
+                        <h4>${n.title}</h4>
+                        <p>${n.content}</p>
+                        <small>By ${n.author_name}</small>
+                        <button onclick="addComment(${n.id})">💬</button>
+                        <div id="comments-${n.id}"></div>
+                    </div>
+                `).join('');
+            });
+    }
+    window.createNote = () => {
+        const title = prompt('Note title');
+        const content = prompt('Content');
+        fetch('/nalikule-ssgms/backend/api/notes.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ group_id: groupId, user_id: user.id, title, content })
+        }).then(() => loadNotes());
+    };
+    window.addComment = (noteId) => {
+        const comment = prompt('Your comment');
+        fetch('/nalikule-ssgms/backend/api/comments.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ note_id: noteId, user_id: user.id, comment })
+        }).then(() => alert('Comment added!'));
+    };
+
+    // Meetings (simplified)
+    function loadMeetings() {
+        fetch(`/nalikule-ssgms/backend/api/meetings.php?group_id=${groupId}`)
+            .then(r => r.json())
+            .then(m => {
+                document.getElementById('meetingsList').innerHTML = m.map(x => 
+                    `<div class="group-card"><h4>${x.title}</h4><p>${x.meeting_time}</p></div>`
+                ).join('');
+            });
+    }
+    window.createMeeting = () => {
+        const title = prompt('Meeting title');
+        const time = prompt('Date & Time (YYYY-MM-DD HH:MM)');
+        fetch('/nalikule-ssgms/backend/api/meetings.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ group_id: groupId, title, meeting_time: time, created_by: user.id })
+        }).then(() => loadMeetings());
+    };
+
+    // Start with chat
+    loadMessages();
+    setInterval(() => { if (document.querySelector('.tab-btn.active').dataset.tab === 'chat') loadMessages(); }, 3000);
+</script>
+</body>
+</html>
+
+
+

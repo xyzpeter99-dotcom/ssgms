@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Dashboard · Nalikule SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <h1>📚 SSGMS</h1>
+        <div class="header-actions">
+            <button class="btn-icon" id="notifBtn" title="Notifications">🔔</button>
+            <button class="btn-icon" onclick="location.href='profile.html'" title="Profile">👤</button>
+        </div>
+    </header>
+
+    <main class="app-content">
+        <div class="welcome-card">
+            <div>
+                <h2>👋 <span id="userFirstName">Student</span></h2>
+                <p id="userSubtitle">Year 2 · MAT/BIO</p>
+            </div>
+            <div class="avatar-large" id="userInitial">S</div>
+        </div>
+
+        <div class="quick-actions">
+            <a href="matches.html" class="action-btn"><span>🔍</span>Find Groups</a>
+            <a href="group.html?action=create" class="action-btn"><span>➕</span>Create</a>
+            <a href="messages.html" class="action-btn"><span>💬</span>Messages</a>
+        </div>
+
+        <div class="ai-card" id="aiCard">
+            <div class="ai-header"><span>🤖</span><h3>NalikuleAI</h3></div>
+            <p id="aiSuggestion">Loading suggestion...</p>
+        </div>
+
+        <section class="section">
+            <div class="section-header">
+                <h3>🎯 Smart Matches</h3>
+                <a href="matches.html">See all →</a>
+            </div>
+            <div class="card-list" id="smartMatches"></div>
+        </section>
+
+        <section class="section">
+            <div class="section-header">
+                <h3>👥 My Groups</h3>
+                <a href="#" id="viewAllGroups">See all</a>
+            </div>
+            <div class="card-list" id="myGroups"></div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item active"><span>🏠</span>Home</a>
+        <a href="matches.html" class="nav-item"><span>🎯</span>Match</a>
+        <a href="messages.html" class="nav-item"><span>💬</span>Chat</a>
+        <a href="profile.html" class="nav-item"><span>👤</span>Profile</a>
+        <a href="settings.html" class="nav-item"><span>⚙️</span>Settings</a>
+    </nav>
+</div>
+
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user) { location.href = 'index.html'; }
+
+    // Set user info
+    document.getElementById('userFirstName').textContent = user.name.split(' ')[0];
+    document.getElementById('userInitial').textContent = user.name.charAt(0).toUpperCase();
+    document.getElementById('userSubtitle').textContent = `Year ${user.year_of_study} · ${user.program}`;
+
+    // Load AI suggestion
+    fetch(`/nalikule-ssgms/backend/api/ai.php?user_id=${user.id}`)
+        .then(r => r.json())
+        .then(d => document.getElementById('aiSuggestion').textContent = d.suggestion);
+
+    // Smart matches
+    fetch(`/nalikule-ssgms/backend/api/groups.php?action=smart_match&user_id=${user.id}`)
+        .then(r => r.json())
+        .then(groups => {
+            const container = document.getElementById('smartMatches');
+            if (groups.length === 0) {
+                container.innerHTML = '<div class="group-card"><p>No matches yet. Create or join a group!</p></div>';
+                return;
+            }
+            container.innerHTML = groups.slice(0, 3).map(g => `
+                <div class="group-card" onclick="location.href='group.html?id=${g.id}'">
+                    <h4>${g.name}</h4>
+                    <div class="program">${g.program_name}</div>
+                    <div class="meta"><span>👤 ${g.leader_name}</span><span>👥 ${g.member_count}</span></div>
+                    <div class="match-score">🎯 ${g.match_score}% match</div>
+                    <button class="join-btn" onclick="event.stopPropagation();joinGroup(${g.id})">Join</button>
+                </div>
+            `).join('');
+        });
+
+    // My Groups
+    fetch(`/nalikule-ssgms/backend/api/groups.php?action=my&user_id=${user.id}`)
+        .then(r => r.json())
+        .then(groups => {
+            const container = document.getElementById('myGroups');
+            if (groups.length === 0) {
+                container.innerHTML = '<div class="group-card"><p>No groups yet. Find one!</p></div>';
+                return;
+            }
+            container.innerHTML = groups.map(g => `
+                <div class="group-card" onclick="location.href='group.html?id=${g.id}'">
+                    <h4>${g.name}</h4>
+                    <div class="program">${g.program_name}</div>
+                </div>
+            `).join('');
+        });
+
+    window.joinGroup = async (groupId) => {
+        const res = await fetch('/nalikule-ssgms/backend/api/groups.php?action=join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ group_id: groupId, user_id: user.id })
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('✅ Joined!');
+            location.reload();
+        } else {
+            alert(data.error || 'Failed to join');
+        }
+    };
+
+    document.getElementById('notifBtn').addEventListener('click', async () => {
+        const res = await fetch(`/nalikule-ssgms/backend/api/notifications.php?user_id=${user.id}`);
+        const notifs = await res.json();
+        alert(`🔔 ${notifs.length} notifications`);
+    });
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile · SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <button class="btn-icon" onclick="history.back()">←</button>
+        <h1>👤 Profile</h1>
+        <button class="btn-icon" onclick="location.href='settings.html'">✏️</button>
+    </header>
+    <main class="app-content">
+        <div class="profile-header">
+            <img id="profilePic" src="backend/uploads/default.png" class="profile-pic-large">
+            <h2 id="profileName"></h2>
+            <p id="profileBio"></p>
+        </div>
+        <div class="profile-details">
+            <p><strong>📧 Email:</strong> <span id="profileEmail"></span></p>
+            <p><strong>🎓 Program:</strong> <span id="profileProgram"></span></p>
+            <p><strong>📅 Year:</strong> <span id="profileYear"></span></p>
+            <p><strong>💡 Interests:</strong> <span id="profileInterests"></span></p>
+            <p><strong>🧠 Learning Style:</strong> <span id="profileLearning"></span></p>
+        </div>
+    </main>
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item"><span>🏠</span>Home</a>
+        <a href="profile.html" class="nav-item active"><span>👤</span>Profile</a>
+        <a href="settings.html" class="nav-item"><span>⚙️</span>Settings</a>
+    </nav>
+</div>
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user) location.href = 'index.html';
+
+    fetch(`/nalikule-ssgms/backend/api/users.php?id=${user.id}`)
+        .then(r => r.json())
+        .then(u => {
+            document.getElementById('profileName').textContent = u.name;
+            document.getElementById('profileEmail').textContent = u.email;
+            document.getElementById('profileProgram').textContent = u.program;
+            document.getElementById('profileYear').textContent = u.year_of_study;
+            document.getElementById('profileBio').textContent = u.bio || 'No bio yet.';
+            document.getElementById('profileInterests').textContent = u.interests || 'Not set';
+            document.getElementById('profileLearning').textContent = u.learning_style || 'Not set';
+            if (u.profile_pic) document.getElementById('profilePic').src = `backend/${u.profile_pic}`;
+        });
+</script>
+</body>
+</html>
+
+

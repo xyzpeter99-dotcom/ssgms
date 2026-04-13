@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Match · SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <button class="btn-icon" onclick="history.back()">←</button>
+        <h1>🎯 Smart Match</h1>
+    </header>
+    <main class="app-content">
+        <p>Groups matching your program and interests:</p>
+        <div id="matchResults" class="card-list"></div>
+    </main>
+</div>
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user) location.href = 'index.html';
+
+    fetch(`/nalikule-ssgms/backend/api/groups.php?action=smart_match&user_id=${user.id}`)
+        .then(r => r.json())
+        .then(groups => {
+            const container = document.getElementById('matchResults');
+            if (groups.length === 0) {
+                container.innerHTML = '<p>No matches found. Create a new group!</p>';
+                return;
+            }
+            container.innerHTML = groups.map(g => `
+                <div class="group-card">
+                    <h4>${g.name}</h4>
+                    <p>${g.program_name}</p>
+                    <p>Match: ${g.match_score}%</p>
+                    <p>${g.description || ''}</p>
+                    <button class="join-btn" onclick="joinGroup(${g.id})">Join</button>
+                </div>
+            `).join('');
+        });
+
+    window.joinGroup = async (groupId) => {
+        await fetch('/nalikule-ssgms/backend/api/groups.php?action=join', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ group_id: groupId, user_id: user.id })
+        });
+        alert('✅ Joined!');
+        location.reload();
+    };
+</script>
+</body>
+</html>
+
+
+
+

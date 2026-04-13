@@ -1,0 +1,27 @@
+{
+  "name": "Nalikule SSGMS",
+  "short_name": "SSGMS",
+  "description": "Smart Study Group Matcher System for Nalikule College of Education",
+  "start_url": "/nalikule-ssgms/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b081a",
+  "theme_color": "#4A00E0",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+
+
+
+
+

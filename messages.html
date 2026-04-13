@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages · SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <button class="btn-icon" onclick="history.back()">←</button>
+        <h1>💬 Messages</h1>
+    </header>
+    <main class="app-content">
+        <div id="conversations" class="conversations"></div>
+        <div id="chatArea" style="display:none;">
+            <div class="chat-header">
+                <button class="btn-icon" onclick="closeChat()">←</button>
+                <span id="chatWith"></span>
+            </div>
+            <div id="messages" class="messages"></div>
+            <div class="message-input">
+                <input type="text" id="messageInput" placeholder="Type a message...">
+                <button class="btn-icon" onclick="sendDM()">📤</button>
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user) location.href = 'index.html';
+    let selectedUserId = null;
+    let interval;
+
+    fetch('/nalikule-ssgms/backend/api/users.php')
+        .then(r => r.json())
+        .then(users => {
+            const html = users.filter(u => u.id !== user.id).map(u => 
+                `<div class="user-item" onclick="openChat(${u.id}, '${u.name}')">${u.name}</div>`
+            ).join('');
+            document.getElementById('conversations').innerHTML = '<h3>Start a conversation</h3>' + html;
+        });
+
+    window.openChat = (id, name) => {
+        selectedUserId = id;
+        document.getElementById('chatWith').textContent = name;
+        document.getElementById('conversations').style.display = 'none';
+        document.getElementById('chatArea').style.display = 'block';
+        loadMessages();
+        if (interval) clearInterval(interval);
+        interval = setInterval(loadMessages, 3000);
+    };
+
+    window.closeChat = () => {
+        document.getElementById('conversations').style.display = 'block';
+        document.getElementById('chatArea').style.display = 'none';
+        if (interval) clearInterval(interval);
+    };
+
+    function loadMessages() {
+        fetch(`/nalikule-ssgms/backend/api/direct_messages.php?user1=${user.id}&user2=${selectedUserId}`)
+            .then(r => r.json())
+            .then(msgs => {
+                const container = document.getElementById('messages');
+                container.innerHTML = msgs.map(m => 
+                    `<div class="message ${m.sender_id == user.id ? 'own' : ''}">
+                        <strong>${m.sender_name}</strong> ${m.message}
+                    </div>`
+                ).join('');
+                container.scrollTop = container.scrollHeight;
+            });
+    }
+
+    window.sendDM = async () => {
+        const input = document.getElementById('messageInput');
+        const msg = input.value.trim();
+        if (!msg) return;
+        await fetch('/nalikule-ssgms/backend/api/direct_messages.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sender_id: user.id, receiver_id: selectedUserId, message: msg })
+        });
+        input.value = '';
+        loadMessages();
+    };
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · Nalikule SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <h1>🛡️ Admin Panel</h1>
+        <button class="btn-icon" onclick="logout()">🚪</button>
+    </header>
+
+    <main class="app-content">
+        <div class="stats-grid" style="display:grid; grid-template-columns:repeat(2,1fr); gap:16px;">
+            <div class="stat-card" style="background:rgba(255,255,255,0.15); padding:20px; border-radius:20px;">
+                <div class="stat-value" id="totalUsers">-</div>
+                <div>Total Users</div>
+            </div>
+            <div class="stat-card" style="background:rgba(255,255,255,0.15); padding:20px; border-radius:20px;">
+                <div class="stat-value" id="activeGroups">-</div>
+                <div>Active Groups</div>
+            </div>
+        </div>
+
+        <section class="section">
+            <h3>👥 User Management</h3>
+            <div class="table-container" style="overflow-x:auto;">
+                <table style="width:100%; color:white; border-collapse:collapse;">
+                    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+                    <tbody id="usersTable"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="admin.html" class="nav-item active"><span>🛡️</span>Admin</a>
+        <a href="dashboard.html" class="nav-item"><span>🏠</span>User</a>
+    </nav>
+</div>
+
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user || user.role !== 'admin') { location.href = 'index.html'; }
+
+    fetch('/nalikule-ssgms/backend/api/analytics.php')
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById('totalUsers').textContent = d.totalUsers;
+            document.getElementById('activeGroups').textContent = d.activeGroups;
+        });
+
+    fetch('/nalikule-ssgms/backend/api/users.php')
+        .then(r => r.json())
+        .then(users => {
+            const tbody = document.getElementById('usersTable');
+            tbody.innerHTML = users.map(u => `
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <td style="padding:12px;">${u.name}</td>
+                    <td>${u.email}</td>
+                    <td>${u.role}</td>
+                    <td><button onclick="deleteUser(${u.id})">🗑️</button></td>
+                </tr>
+            `).join('');
+        });
+
+    window.deleteUser = async (id) => {
+        if (!confirm('Delete user?')) return;
+        await fetch(`/nalikule-ssgms/backend/api/users.php?id=${id}`, { method: 'DELETE' });
+        location.reload();
+    };
+
+    function logout() { sessionStorage.clear(); location.href = 'index.html'; }
+</script>
+</body>
+</html>
+
+
+

@@ -1,0 +1,240 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+    --primary: #667eea;
+    --secondary: #764ba2;
+    --glass-bg: rgba(20, 15, 35, 0.5);
+    --border-light: rgba(255, 255, 255, 0.12);
+    --glow: 0 30px 50px rgba(0, 0, 0, 0.3);
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(145deg, #0b081a 0%, #1a103c 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Floating blobs for depth */
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.15;
+    z-index: 0;
+}
+.blob1 { width: 450px; height: 450px; background: #667eea; top: -100px; right: -100px; }
+.blob2 { width: 550px; height: 550px; background: #764ba2; bottom: -150px; left: -150px; }
+.blob3 { width: 300px; height: 300px; background: #a855f7; top: 40%; left: 20%; }
+
+/* Centered card wrapper */
+.auth-wrapper {
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+    z-index: 10;
+}
+
+/* Glassmorphism card */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-radius: 36px;
+    border: 1px solid var(--border-light);
+    box-shadow: var(--glow), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    padding: 32px 28px;
+    color: white;
+    transition: var(--transition);
+    transform: scale(1);
+    opacity: 1;
+}
+
+.glass-card.hidden {
+    display: none;
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+/* Brand area */
+.brand {
+    text-align: center;
+    margin-bottom: 28px;
+}
+.brand-icon {
+    font-size: 44px;
+    margin-bottom: 8px;
+}
+.brand h2 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #fff, #e0d5ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.brand p {
+    font-size: 14px;
+    opacity: 0.8;
+    margin-top: 4px;
+}
+
+/* Form elements */
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.field label {
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: border 0.2s, background 0.2s;
+}
+.input-wrapper:focus-within {
+    border-color: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.input-icon {
+    padding-left: 16px;
+    font-size: 18px;
+    opacity: 0.7;
+}
+
+.input-wrapper input,
+.input-wrapper select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 15px 12px 15px 8px;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+.input-wrapper select {
+    cursor: pointer;
+}
+.input-wrapper select option {
+    background: #1e1635;
+    color: white;
+}
+.input-wrapper input::placeholder {
+    color: rgba(255, 255, 255, 0.45);
+}
+
+/* Password toggle */
+.toggle-pwd {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 20px;
+    padding-right: 16px;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+}
+.toggle-pwd:hover { opacity: 1; }
+
+/* Buttons */
+.btn-primary {
+    background: white;
+    color: #1a103c;
+    border: none;
+    padding: 16px;
+    border-radius: 40px;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s, box-shadow 0.25s;
+    margin-top: 6px;
+}
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    padding: 14px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Footer links */
+.form-footer {
+    text-align: center;
+    font-size: 14px;
+}
+.form-footer a {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+.form-footer a:hover { color: white; }
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 13px;
+    margin: 8px 0;
+}
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.15);
+}
+.divider span { margin: 0 12px; }
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+    .glass-card { padding: 26px 20px; border-radius: 30px; }
+    .brand-icon { font-size: 38px; }
+    .brand h2 { font-size: 22px; }
+    .btn-primary { padding: 14px; }
+}
+
+
+

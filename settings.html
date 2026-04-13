@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings · SSGMS</title>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+    <header class="app-header">
+        <button class="btn-icon" onclick="history.back()">←</button>
+        <h1>⚙️ Settings</h1>
+    </header>
+    <main class="app-content">
+        <form id="profileForm">
+            <div class="input-group">
+                <label>Profile Picture</label>
+                <input type="file" id="profilePicInput" accept="image/*">
+            </div>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="settingsName" required>
+            </div>
+            <div class="input-group">
+                <label>Bio</label>
+                <textarea id="settingsBio" rows="3"></textarea>
+            </div>
+            <div class="input-group">
+                <label>Interests (comma separated)</label>
+                <input type="text" id="settingsInterests" placeholder="e.g., Calculus, Biology">
+            </div>
+            <div class="input-group">
+                <label>Learning Style</label>
+                <select id="settingsLearning">
+                    <option value="visual">👁️ Visual</option>
+                    <option value="auditory">👂 Auditory</option>
+                    <option value="kinesthetic">🤲 Kinesthetic</option>
+                    <option value="reading/writing">📝 Reading/Writing</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-primary">Save Changes</button>
+        </form>
+    </main>
+</div>
+<script>
+    const user = JSON.parse(sessionStorage.getItem('ssgms_user') || 'null');
+    if (!user) location.href = 'index.html';
+    const token = sessionStorage.getItem('ssgms_token');
+
+    // Load current profile
+    fetch(`/nalikule-ssgms/backend/api/users.php?id=${user.id}`)
+        .then(r => r.json())
+        .then(u => {
+            document.getElementById('settingsName').value = u.name;
+            document.getElementById('settingsBio').value = u.bio || '';
+            document.getElementById('settingsInterests').value = u.interests || '';
+            document.getElementById('settingsLearning').value = u.learning_style || 'visual';
+        });
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let picPath = user.profile_pic;
+        const fileInput = document.getElementById('profilePicInput');
+        if (fileInput.files.length > 0) {
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            const uploadRes = await fetch('/nalikule-ssgms/backend/api/upload.php', {
+                method: 'POST',
+                body: formData
+            });
+            const uploadData = await uploadRes.json();
+            if (uploadData.success) picPath = uploadData.file;
+        }
+
+        const updateData = {
+            name: document.getElementById('settingsName').value,
+            bio: document.getElementById('settingsBio').value,
+            interests: document.getElementById('settingsInterests').value,
+            learning_style: document.getElementById('settingsLearning').value,
+            profile_pic: picPath
+        };
+
+        const res = await fetch('/nalikule-ssgms/backend/api/users.php', {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(updateData)
+        });
+        const data = await res.json();
+        if (data.success) {
+            alert('✅ Profile updated!');
+            // Update session user data
+            user.name = updateData.name;
+            user.profile_pic = updateData.profile_pic;
+            sessionStorage.setItem('ssgms_user', JSON.stringify(user));
+            location.href = 'profile.html';
+        } else {
+            alert('❌ Update failed');
+        }
+    });
+</script>
+</body>
+</html>
+
+
+
